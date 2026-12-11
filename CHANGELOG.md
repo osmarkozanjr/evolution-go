@@ -1,5 +1,22 @@
 # Evolution GO - Changelog
 
+## v0.7.7 (fork osmarkozanjr/evolution-go)
+
+**Docker:** `osmarkozanjr/evolution_go:0.7.7`
+
+### 🐛 Bug Fixes
+- **Crash on logout/delete (`fatal error: concurrent map writes`):** the shared
+  maps `clientPointer`, `myClientPointer` and `killChannel` were written by
+  several goroutines without locking; removing or disconnecting an instance
+  could kill the whole process, taking every connected number down with it.
+  They now use `pkg/syncmap` (map guarded by `sync.RWMutex`), covered by
+  `go test -race`.
+
+### 🐳 Docker
+- **Stack example:** `evolution_go` no longer has `max_attempts: 3` in
+  `restart_policy`; after three crashes Swarm stopped restarting the service
+  (0/1) until it was started by hand.
+
 ## v0.7.6 (fork osmarkozanjr/evolution-go)
 
 **Docker:** `osmarkozanjr/evolution_go:0.7.6`

@@ -29,7 +29,7 @@
 version: '3.8'
 services:
   evolution_go:
-    image: osmarkozanjr/evolution_go:0.7.6
+    image: osmarkozanjr/evolution_go:0.7.7
     networks:
       - minha_rede
 
@@ -92,7 +92,6 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
-        max_attempts: 3
       labels:
         - traefik.enable=true
         - traefik.http.routers.evolution_go.rule=Host(`evolutiongo.exemplo.com`)
