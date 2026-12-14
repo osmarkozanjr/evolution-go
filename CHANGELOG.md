@@ -1,5 +1,15 @@
 # Evolution GO - Changelog
 
+## v0.7.8 (fork osmarkozanjr/evolution-go)
+
+**Docker:** `osmarkozanjr/evolution_go:0.7.8`
+
+- Conector Chatwoot: conversa endereçada por LID (`…@lid`) passa a usar o
+  telefone real do endereço alternativo (`RecipientAlt` nas mensagens enviadas
+  pelo celular, `SenderAlt` nas recebidas). Antes, mensagem escrita no celular
+  para um contato abria no Chatwoot um contato com o número do LID
+  (ex.: `+231482228478095`), separado do contato real.
+
 ## v0.7.7 (fork osmarkozanjr/evolution-go)
 
 **Docker:** `osmarkozanjr/evolution_go:0.7.7`

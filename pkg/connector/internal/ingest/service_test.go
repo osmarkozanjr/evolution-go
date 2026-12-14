@@ -100,6 +100,30 @@ func TestParseMessageEventBothCasings(t *testing.T) {
 	}
 }
 
+func TestParseMessageEventLIDUsaTelefoneAlternativo(t *testing.T) {
+	// Enviada pelo celular para contato novo: Chat em LID, telefone em RecipientAlt.
+	out := json.RawMessage(`{"Info":{"ID":"OUT1","Chat":"231482228478095@lid","Sender":"554399990000@s.whatsapp.net","IsFromMe":true,"RecipientAlt":"5543988887777@s.whatsapp.net","AddressingMode":"lid"},"Message":{"conversation":"teste"}}`)
+	m, err := parseMessageEvent(out)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if m.RemoteJid != "5543988887777@s.whatsapp.net" {
+		t.Fatalf("esperava o telefone do RecipientAlt, veio %q", m.RemoteJid)
+	}
+
+	// Recebida com Chat em LID e SenderAlt com o telefone.
+	in := json.RawMessage(`{"Info":{"ID":"IN1","Chat":"231482228478095@lid","Sender":"231482228478095@lid","SenderAlt":"5543988887777@s.whatsapp.net","IsFromMe":false},"Message":{"conversation":"oi"}}`)
+	if m, _ = parseMessageEvent(in); m.RemoteJid != "5543988887777@s.whatsapp.net" {
+		t.Fatalf("esperava o telefone do SenderAlt, veio %q", m.RemoteJid)
+	}
+
+	// Sem endereço alternativo: mantém o LID (não inventa telefone).
+	bare := json.RawMessage(`{"Info":{"ID":"B1","Chat":"231482228478095@lid","IsFromMe":true},"Message":{"conversation":"x"}}`)
+	if m, _ = parseMessageEvent(bare); m.RemoteJid != "231482228478095@lid" {
+		t.Fatalf("sem alternativo deveria manter o LID, veio %q", m.RemoteJid)
+	}
+}
+
 func TestParseWebMessageInfo(t *testing.T) {
 	wmi := map[string]any{
 		"key": map[string]any{

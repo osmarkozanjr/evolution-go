@@ -106,6 +106,21 @@ func parseMessageEvent(data json.RawMessage) (*waMessage, error) {
 	if chat, ok := getAny(info, "Chat", "chat"); ok {
 		m.RemoteJid = jidToString(chat)
 	}
+	// Conversa endereçada por LID (identificador interno do WhatsApp, "…@lid"):
+	// o evolutiongo já troca pelo telefone nas recebidas, mas não nas enviadas
+	// pelo celular para um contato novo. O telefone vem no endereço alternativo
+	// (RecipientAlt nas enviadas, SenderAlt nas recebidas); sem ele, o contato
+	// nasce no Chatwoot com o número do LID e duplica o contato real.
+	if strings.HasSuffix(m.RemoteJid, "@lid") {
+		for _, key := range []string{"RecipientAlt", "recipientAlt", "SenderAlt", "senderAlt"} {
+			if alt, ok := getAny(info, key); ok {
+				if pn := jidToString(alt); strings.HasSuffix(pn, "@s.whatsapp.net") {
+					m.RemoteJid = pn
+					break
+				}
+			}
+		}
+	}
 	if sender, ok := getAny(info, "Sender", "sender"); ok {
 		m.SenderJid = jidToString(sender)
 	}
