@@ -1,5 +1,12 @@
 # Evolution GO - Changelog
 
+## v0.7.9
+
+- Corrige vazamento de conexões com o banco de autenticação (`POSTGRES_AUTH_DB`): cada início de cliente (reconexão,
+  QR Code) abria um pool novo do `sqlstore` e nunca o fechava. Com um número sem sessão gerando QR Code, as conexões
+  ociosas acumulavam até o Postgres recusar clientes ("too many clients already"). Agora o processo usa um único
+  container compartilhado.
+
 ## v0.7.8 (fork osmarkozanjr/evolution-go)
 
 **Docker:** `osmarkozanjr/evolution_go:0.7.8`
