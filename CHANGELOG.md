@@ -1,5 +1,13 @@
 # Evolution GO - Changelog
 
+## v0.7.10
+
+- Conector Chatwoot: o QR Code e os avisos de conexão deixavam de chegar ao Chatwoot quando a conversa com o contato bot
+  (+123456) tinha sido resolvida ou apagada (log `conversa aberta do bot não encontrada`). Agora o conector abre uma
+  conversa nova com o bot nesse caso.
+- Conector Chatwoot: a busca de contatos prefere o telefone/identifier exato. A busca do Chatwoot casa por trecho, e
+  um cliente com "123456" no número podia ser tomado pelo contato bot.
+
 ## v0.7.9
 
 - Corrige vazamento de conexões com o banco de autenticação (`POSTGRES_AUTH_DB`): cada início de cliente (reconexão,

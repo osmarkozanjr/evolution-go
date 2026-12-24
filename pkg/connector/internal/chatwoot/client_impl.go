@@ -283,6 +283,13 @@ func (c *HTTPClient) SearchContact(ctx context.Context, cfg *model.ChatwootConfi
 	if len(res.Payload) == 0 {
 		return nil, nil
 	}
+	// A busca do Chatwoot casa por trecho ("+123456" também traz
+	// "+5543912345678"); preferimos o contato com telefone/identifier exato.
+	for _, ct := range res.Payload {
+		if ct.PhoneNumber == phoneOrIdentifier || ct.Identifier == phoneOrIdentifier {
+			return &ct, nil
+		}
+	}
 	ct := res.Payload[0]
 	return &ct, nil
 }

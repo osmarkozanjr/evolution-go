@@ -60,3 +60,22 @@ func TestAddTokenOwnerToInbox_PerfilSemID(t *testing.T) {
 		t.Fatal("esperava erro quando o perfil não traz id")
 	}
 }
+
+func TestSearchContactPrefereTelefoneExato(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Chatwoot casa por trecho e ordena por nome: o cliente vem antes do bot.
+		_, _ = w.Write([]byte(`{"payload":[
+			{"id": 5, "name": "Ana", "phone_number": "+5543912345678"},
+			{"id": 9, "name": "Iceasa", "phone_number": "+123456"}]}`))
+	}))
+	defer srv.Close()
+
+	cfg := &model.ChatwootConfig{URL: srv.URL, AccountID: "3", Token: "tok"}
+	ct, err := NewHTTPClient().SearchContact(context.Background(), cfg, "+123456")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ct == nil || ct.ID != 9 {
+		t.Fatalf("esperava o contato 9 (telefone exato), veio %+v", ct)
+	}
+}

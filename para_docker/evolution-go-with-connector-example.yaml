@@ -29,7 +29,7 @@
 version: '3.8'
 services:
   evolution_go:
-    image: osmarkozanjr/evolution_go:0.7.9
+    image: osmarkozanjr/evolution_go:0.7.10
     networks:
       - minha_rede
 

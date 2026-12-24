@@ -143,6 +143,11 @@ func (s *Service) createBotMessage(ctx context.Context, cfg *model.ChatwootConfi
 	if err != nil {
 		return fmt.Errorf("ingest: erro ao buscar contato bot: %w", err)
 	}
+	if contact != nil && contact.PhoneNumber != botContactPhone {
+		// Busca por trecho devolveu um cliente cujo número contém 123456:
+		// nunca abrir conversa de bot com ele.
+		contact = nil
+	}
 	if contact == nil {
 		s.log.Warn("ingest: contato bot (123456) não encontrado — provisionamento do inbox pendente?", "instanceId", cfg.InstanceID)
 		return nil
@@ -153,8 +158,13 @@ func (s *Service) createBotMessage(ctx context.Context, cfg *model.ChatwootConfi
 		return fmt.Errorf("ingest: erro ao buscar conversa do bot: %w", err)
 	}
 	if conv == nil {
-		s.log.Warn("ingest: conversa aberta do bot não encontrada", "instanceId", cfg.InstanceID)
-		return nil
+		// A conversa do bot foi resolvida/apagada no Chatwoot. Sem ela, QR code
+		// e avisos de conexão se perdiam em silêncio; abrimos uma nova.
+		conv, err = s.cw.CreateConversation(ctx, cfg, contact.ID, cfg.InboxID, "open")
+		if err != nil {
+			return fmt.Errorf("ingest: erro ao criar conversa do bot: %w", err)
+		}
+		s.log.Info("ingest: conversa do bot recriada", "instanceId", cfg.InstanceID, "conversationId", conv.ID)
 	}
 
 	if _, err := s.cw.CreateMessage(ctx, cfg, conv.ID, content, "incoming", attachments, ""); err != nil {
